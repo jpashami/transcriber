@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Transcriber</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%231240e0'/><path d='M4 6v4M8 3v10M12 6v4' stroke='white' stroke-width='2'/></svg>">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0d1020,#eef1ff);--soft:light-dark(#eef2ff,#151b33);--line:light-dark(#c5cdf0,#334075);--blue:light-dark(#1240e0,#9db2ff);--mut:light-dark(#4a5170,#b4bddd);--bad:light-dark(#b3261e,#ffb4ab);--mark:light-dark(#fff0c2,#4a3a08)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+h1,h2{margin:0;line-height:1.2}h1{font-size:22px}h2{font-size:24px;overflow-wrap:anywhere}p{margin:0}
+header{background:#1240e0;color:#fff;padding:14px 24px;display:flex;gap:6px 16px;align-items:baseline;flex-wrap:wrap}
+main{display:grid;grid-template-columns:360px minmax(0,1fr);min-height:calc(100vh - 60px)}
+aside{background:var(--soft);padding:20px}#view{padding:24px clamp(16px,3vw,44px) 60px}
+#drop{display:block;border:2px dashed var(--blue);border-radius:8px;padding:22px 14px;text-align:center;background:var(--bg);cursor:pointer;font-weight:600}
+#drop.over{background:var(--mark)}#drop small,.mut{color:var(--mut);font-weight:400;font-size:14px}#drop small{display:block}
+#file{position:absolute;opacity:0;width:1px;height:1px}#file:focus-visible+#drop,:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.f{display:block;margin-top:14px;font-weight:600}.f input,select{display:block;width:100%;min-height:44px;margin-top:4px;padding:8px 10px;font:inherit;font-weight:400;background:var(--bg);color:var(--ink);border:1px solid var(--mut);border-radius:6px}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:8px}.ck input{width:20px;height:20px;accent-color:#1240e0}
+button,.btn{min-height:44px;padding:0 16px;border:1px solid var(--blue);border-radius:6px;background:var(--bg);color:var(--blue);font:600 15px "Segoe UI",sans-serif;cursor:pointer}
+.go{width:100%;background:#1240e0;color:#fff;margin-top:8px}.go:disabled{opacity:.5;cursor:default}.danger{color:var(--bad);border-color:var(--bad)}
+#list{list-style:none;margin:22px 0 0;padding:0}#list button{width:100%;height:auto;text-align:left;padding:10px 12px;margin-bottom:8px;color:var(--ink);border-color:var(--line);font-weight:400}
+#list b{display:block;overflow-wrap:anywhere}#list [aria-current=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.bar [aria-pressed=true]{background:#1240e0;color:#fff}
+progress{width:100%;height:10px;accent-color:#1240e0}#player{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:1;border-bottom:1px solid var(--line)}audio{width:100%;display:block}
+#lines{margin-top:10px}.ln{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;align-items:start;padding:3px 0;border-radius:6px}
+.ln button{border:0;background:none;min-height:40px;padding:0 8px;font-variant-numeric:tabular-nums}.ln>div{padding:8px 10px;border-radius:6px;font-size:17px;text-align:start;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.ln.now{background:var(--soft)}.un>div{background:var(--mark)}.un>div::after{content:" (check this line)";color:var(--mut);font-size:13px}[contenteditable]:hover{box-shadow:inset 0 0 0 1px var(--line)}
+#err{color:var(--bad);font-weight:600}#err:empty{display:none}
+@media(max-width:820px){main{grid-template-columns:1fr}.ln{grid-template-columns:70px minmax(0,1fr)}}
+</style></head><body>
+<header><h1>Transcriber</h1><span>Runs on this computer. Nothing is uploaded.</span></header>
+<main><aside>
+<form id="form"><input type="file" id="file" accept="audio/*,video/*,.ogg,.opus,.m4a,.mkv"><label id="drop" for="file"><span id="chosen">Choose a recording</span><small>or drop it here. Audio or video.</small></label>
+<label class="f">Language<select id="lang"><option value="fa">Persian</option><option value="en">English</option><option value="ar">Arabic</option><option value="fr">French</option><option value="">Detect it for me</option></select></label>
+<label class="f">Names to expect (optional)<input id="words" placeholder="Trucision, calibration"></label>
+<label class="ck"><input type="checkbox" id="eng">Also write rough English</label>
+<button class="go" id="go" disabled>Transcribe</button></form>
+<p id="err" role="alert" style="margin-top:10px"></p><ul id="list" aria-label="Your recordings"></ul></aside>
+<section id="view" aria-label="Transcript"><div id="empty"><h2>Choose a recording to start</h2><p class="mut" style="margin-top:8px">It takes about twice as long as the recording. You can use the computer meanwhile, and the lines appear here as they are written.</p></div>
+<div id="job" hidden><h2 id="name"></h2><p class="mut" id="state" role="status"></p><progress id="prog" max="1"></progress>
+<div class="bar"><button id="b-lines" type="button">Original</button><button id="b-english" type="button">Rough English</button><button id="copy" type="button">Copy text</button><button id="save" type="button">Download text file</button><button id="stop" type="button">Stop</button><button id="del" type="button" class="danger">Delete</button></div>
+<p class="mut" id="tip">Select a time to hear that line. Select the text to correct it; changes are saved for you.</p>
+<div id="player"><audio id="au" controls preload="metadata"></audio></div><div id="lines"></div></div></section></main>
+<script>{
+const $=i=>document.getElementById(i),T='__TOKEN__',BUSY=['waiting','loading','listening','translating'];
+const SAY={waiting:'Waiting for its turn',loading:'Getting ready. This can take a minute.',listening:'Writing the transcript',translating:'Writing the rough English version',done:'Finished',stopped:'Stopped. What was written so far is kept.',failed:'This one failed'};
+let cur=null,job=null,which='lines',jobs=[],file=null,drawn='',sure=false;
+const clock=s=>{s=Math.floor(s);const p=n=>String(n).padStart(2,'0');return Math.floor(s/3600)+':'+p(Math.floor(s/60)%60)+':'+p(s%60)};
+const err=m=>$('err').textContent=m||'';
+const api=async(m,p,body,h={})=>{let r;try{r=await fetch('/api/jobs'+p,{method:m,body,headers:{'X-Token':T,...h}})}catch{throw Error('The transcriber is not running. Open it again from its folder.')}
+ if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||'Something went wrong.');return r};
+const pick=f=>{file=f||null;$('chosen').textContent=file?file.name:'Choose a recording';$('go').disabled=!file;err()};
+$('file').onchange=e=>pick(e.target.files[0]);
+addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('over')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').classList.remove('over')});
+addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over');if(e.dataTransfer.files[0])pick(e.dataTransfer.files[0])});
+const ascii=s=>s.replace(/[^\x20-\x7e]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+$('form').onsubmit=async e=>{e.preventDefault();if(!file)return;$('go').disabled=true;$('go').textContent='Adding…';err();
+ try{const r=await api('POST','',file,{'X-Options':ascii(JSON.stringify({name:file.name,lang:$('lang').value,english:$('eng').checked,words:$('words').value}))});
+  $('file').value='';pick(null);await open((await r.json()).id)}catch(x){err(x.message);$('go').disabled=false}$('go').textContent='Transcribe'};
+const open=async id=>{document.activeElement?.blur();cur=id;which='lines';drawn='';sure=false;job=null;$('au').removeAttribute('src');$('au').load();await tick()};
+const list=()=>{const html=jobs.map(()=>'<li><button type="button"><b></b><span class="mut"></span></button></li>').join('');if($('list').children.length!==jobs.length)$('list').innerHTML=html;
+ jobs.forEach((j,i)=>{const b=$('list').children[i].firstChild;b.onclick=()=>open(j.id).catch(x=>err(x.message));b.setAttribute('aria-current',j.id===cur);b.children[0].textContent=j.name;
+ b.children[1].textContent=(BUSY.includes(j.status)?SAY[j.status].split('.')[0]+(['listening','translating'].includes(j.status)?' '+Math.round(j.progress*100)+'%':''):j.status==='done'?new Date(j.created*1000).toLocaleString([],{dateStyle:'medium',timeStyle:'short'}):j.status==='failed'?'Failed':'Stopped')})};
+const row=(x,i,edit)=>{const d=document.createElement('div');d.className='ln'+(x.unsure?' un':'');const b=document.createElement('button');b.type='button';b.textContent=clock(x.t);b.title='Play from here';
+ b.onclick=()=>{$('au').currentTime=x.t;$('au').play().catch(()=>{})};const t=document.createElement('div');t.dir='auto';t.textContent=x.text;
+ if(edit){t.contentEditable='plaintext-only';t.setAttribute('role','textbox');t.setAttribute('aria-label','Line at '+clock(x.t));const id=cur,w=which;
+  t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();t.blur()}if(e.key==='Escape'){t.textContent=x.text;t.blur()}};
+  t.onblur=async()=>{const v=t.textContent.replace(/\s+/g,' ').trim();if(v===x.text)return;try{await api('PUT','/'+id+'/lines',JSON.stringify({which:w,index:i,text:v}));x.text=v;x.unsure=false;d.classList.remove('un');err();if(cur===id)$('state').textContent='Change saved'}catch(e){err('Not saved: '+e.message)}}}
+ d.append(b,t);return d};
+const draw=()=>{const busy=BUSY.includes(job.status),L=job[which],key=[cur,which,busy].join();$('empty').hidden=true;$('job').hidden=false;$('name').textContent=job.name;
+ const st=job.status==='failed'?SAY.failed+': '+job.error:(job.error||SAY[job.status])+(['listening','translating'].includes(job.status)?', '+Math.round(job.progress*100)+'%':'');
+ if(busy||drawn!==key)$('state').textContent=st+(job.duration?' · '+clock(job.duration)+' long':'');$('prog').hidden=!busy;if(['waiting','loading'].includes(job.status))$('prog').removeAttribute('value');else $('prog').value=job.progress;
+ $('b-lines').hidden=$('b-english').hidden=!job.english.length&&job.status!=='translating';for(const w of['lines','english'])$('b-'+w).setAttribute('aria-pressed',which===w);
+ $('stop').hidden=!busy;$('del').hidden=busy;$('del').textContent=sure?'Delete for good?':'Delete';$('copy').hidden=$('save').hidden=$('tip').hidden=busy||!L.length;
+ const play=!['waiting','loading'].includes(job.status)&&job.duration;$('player').hidden=!play;if(play&&!$('au').getAttribute('src'))$('au').src='/audio/'+cur;
+ if(drawn!==key){$('lines').replaceChildren();drawn=key}for(let i=$('lines').children.length;i<L.length;i++)$('lines').append(row(L[i],i,!busy));
+ if(!L.length&&job.status==='done')$('lines').innerHTML='<p>No speech was found in this recording.</p>'};
+const tick=async()=>{jobs=await(await api('GET','')).json();list();if(cur){const id=cur,s=jobs.find(j=>j.id===id);if(s&&(!job||BUSY.includes(job.status)||job.status!==s.status)){const j=await(await api('GET','/'+id)).json();if(id===cur){job=j;draw()}}}};
+for(const w of['lines','english'])$('b-'+w).onclick=()=>{which=w;draw()};
+const txt=async()=>(await api('GET','/'+cur+'/text?which='+which));
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(await(await txt()).text());$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy text',2000)}catch(e){err('Could not copy: '+e.message)}};
+$('save').onclick=async()=>{try{const r=await txt(),a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download=decodeURIComponent(r.headers.get('Content-Disposition').split("''")[1]);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}catch(e){err(e.message)}};
+$('stop').onclick=async()=>{try{await api('POST','/'+cur+'/stop');$('state').textContent='Stopping…'}catch(e){err(e.message)}};
+$('del').onclick=async()=>{if(!sure){sure=true;draw();setTimeout(()=>{sure=false;if(job)$('del').textContent='Delete'},4000);return}
+ try{$('au').removeAttribute('src');$('au').load();await api('DELETE','/'+cur);cur=job=null;$('job').hidden=true;$('empty').hidden=false;await tick()}catch(e){err(e.message)}};
+$('au').ontimeupdate=()=>{if(!job)return;const t=$('au').currentTime,L=job[which];let n=-1;L.forEach((x,i)=>{if(x.t<=t+.05)n=i});[...$('lines').children].forEach((d,i)=>d.classList.toggle('now',i===n&&!$('au').paused))};
+let lost=false;const loop=async()=>{try{await tick();if(lost){lost=false;err()}}catch(e){lost=true;err(e.message)}setTimeout(loop,1200)};loop();
+}</script></body></html>

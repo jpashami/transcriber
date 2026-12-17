@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local transcriber guide</title>
+<meta name="claude:search" content="A guide to an offline speech-to-text tool on a Windows computer. It shows how a recording becomes timed text, how to use its visual app, a command builder with a copy button, where the files are, meeting steps and limits. Cobalt and white datasheet look with a waveform.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0d1020,#eef1ff);--soft:light-dark(#eef2ff,#151b33);--line:light-dark(#c5cdf0,#334075);--blue:light-dark(#1240e0,#9db2ff);--mut:light-dark(#4a5170,#b4bddd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(25px,3vw,34px);margin-bottom:20px}h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding:clamp(30px,4.5vw,60px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.top{background:#1240e0;color:#fff}.top p{font-size:18px;margin-top:14px}
+#wave{display:flex;align-items:center;gap:2px;height:130px;margin-top:26px}#wave i{flex:1;background:#fff;border-radius:2px}
+.said{display:grid;grid-template-columns:43fr 29fr 33fr;gap:14px;margin-top:14px}.said b{display:block;font-size:14px}
+.top small{display:block;margin-top:18px;font-size:14px}
+.soft{background:var(--soft)}
+.flow,.plan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;list-style:none;padding:0;margin:0}
+.plan{grid-template-columns:repeat(3,minmax(0,1fr))}
+.flow li,.plan>div{border-top:3px solid var(--blue);padding-top:14px}.flow p,.plan p{color:var(--mut);margin:0 0 10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px)}
+table{width:100%;border-collapse:collapse}td code{font-size:13px;overflow-wrap:normal}td,th{text-align:left;padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:14px;overflow-wrap:anywhere}
+pre{background:#0d1230;color:#fff;padding:18px;margin:0 0 12px;white-space:pre-wrap}
+label{display:block;font-weight:600;margin-bottom:14px}label span{display:block;font-weight:400;color:var(--mut);font-size:14px}
+input[type=text],select{width:100%;min-height:44px;margin-top:6px;padding:8px 12px;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--mut);border-radius:4px}
+.ck{display:flex;gap:12px;align-items:center;min-height:44px}.ck input{width:22px;height:22px;flex:none;accent-color:#1240e0}
+button{min-height:44px;padding:0 22px;background:#1240e0;color:#fff;border:1px solid #fff5;border-radius:4px;font:600 16px Inter,sans-serif;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+ul,ol{padding-left:20px;margin:0}li{margin-bottom:8px}.flow li{margin:0}
+@media(max-width:760px){.flow{grid-template-columns:1fr 1fr}.two,.plan{grid-template-columns:1fr}.said{grid-template-columns:1fr;gap:8px}#wave{height:90px;gap:1px}}
+</style></head><body>
+<header class="band top"><div class="in">
+<h1>Your recordings become text on your own computer</h1>
+<p>The transcriber listens to a voice note or meeting file and writes a text file with a time on every line. It works offline, so the audio never leaves this computer.</p>
+<div id="wave" role="img" aria-label="Waveform of a real ten-second test clip"></div>
+<div class="said"><div><b>0:00:00</b>In many labs, someone still walks to each gauge and writes the number down.</div><div><b>0:00:04</b>On the next round, they do it all again.</div><div><b>0:00:07</b>It takes time, and there's no image behind the number.</div></div>
+<small>A real test: this clip is the opening of the Trucision demo video, and these are the lines the transcriber wrote.</small>
+</div></header>
+
+<section class="band"><div class="in"><h2>How it works</h2>
+<ol class="flow">
+<li><h3>Open the file</h3><p>ffmpeg turns the audio or video into plain sound. It reads ogg, mp3, m4a, wav, mp4 and most other formats.</p></li>
+<li><h3>Find the speech</h3><p>Silent parts are skipped, so the model only listens where someone is talking.</p></li>
+<li><h3>Write the words</h3><p>Whisper large-v3, a speech model, runs on the processor. It detects the language, or you name it.</p></li>
+<li><h3>Save the text</h3><p>The file appears beside the recording. Lines it wasn't sure about end with <code>[unclear]</code>.</p></li>
+</ol></div></section>
+
+<section class="band soft"><div class="in"><h2>Use the visual app</h2>
+<ol class="flow">
+<li><h3>Open it</h3><p>Double-click <code>Open Transcriber.cmd</code> in the folder. A black window opens, then the app appears in your browser. Keep the black window open.</p></li>
+<li><h3>Add a recording</h3><p>Drop the file in, choose the language and select Transcribe. Lines appear as they are written.</p></li>
+<li><h3>Check it</h3><p>Select a time to hear that line. Select the text to correct it. Uncertain lines are highlighted.</p></li>
+<li><h3>Take the text</h3><p>Copy it or download a text file. The app keeps its own copy of each recording until you delete it there.</p></li>
+</ol></div></section>
+
+<section class="band"><div class="in two">
+<div><h2>Or use a command</h2>
+<label for="file">Recording<span>In File Explorer, right-click the file and choose Copy as path</span><input type="text" id="file" value="C:\Users\JafarPashami\Downloads\meeting.mp4"></label>
+<label for="lang">Language<select id="lang"><option value="fa">Persian</option><option value="en">English</option><option value="ar">Arabic</option><option value="fr">French</option><option value="">Detect it for me</option></select></label>
+<label for="words">Names and terms to expect<span>Optional. Helps it spell names correctly</span><input type="text" id="words" value="Trucision, Amir, calibration"></label>
+<label class="ck" for="eng"><input type="checkbox" id="eng" checked>Also write a rough English version</label></div>
+<div><h2>Run it in PowerShell</h2><pre id="cmd"></pre><button id="copy" type="button">Copy command</button>
+<p id="note" role="status" style="margin-top:18px"></p>
+<p>Allow about twice the length of the recording: a 7.5-minute Persian voice note took 15.5 minutes. The English version takes extra time on top.</p></div>
+</div></section>
+
+<section class="band soft"><div class="in two">
+<div><h2>Where it is</h2><p><code>C:\Users\JafarPashami\transcriber</code></p>
+<table><tr><th>Item</th><th>What it does</th><th>Size</th></tr>
+<tr><td><code>Open Transcriber.cmd</code></td><td>Opens the visual app</td><td>Tiny</td></tr>
+<tr><td><code>transcribe.cmd</code></td><td>The command version</td><td>Tiny</td></tr>
+<tr><td><code>library</code></td><td>Recordings and transcripts from the app</td><td>Grows</td></tr>
+<tr><td><code>transcribe.py</code></td><td>The program</td><td>3 KB</td></tr>
+<tr><td><code>model</code></td><td>The speech model</td><td>2.9 GB</td></tr>
+<tr><td><code>venv</code></td><td>Python parts it needs</td><td>415 MB</td></tr></table></div>
+<div><h2>Using it for meetings</h2><ol><li>Tell everyone the meeting is being recorded.</li><li>Record it in Teams or another app, then download the file.</li><li>Drop that file into the app.</li><li>Give Claude the text file and ask for a summary. That step sends the text to Claude; the audio stays here.</li></ol>
+<h3 style="margin-top:24px">What it can't do</h3><ul><li>Transcribe live, while people are talking.</li><li>Say who is speaking.</li><li>Translate reliably. The English version has real mistakes, so work from the original language.</li></ul></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>Moving it again, and GitHub</h2>
+<div class="plan" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">
+<div><h3>Moving it</h3><p>Close the app, then move the whole folder together. It needs Python to stay in <code>C:\Python314</code>. A different computer needs a fresh setup.</p></div>
+<div><h3>GitHub: possible, not done</h3><p>Only the code can go there. The model is too large (GitHub refuses files over 100 MB), and recordings and transcripts must stay out. It needs its own repository and a setup script that downloads the model.</p></div>
+</div></div></section>
+<script>{
+const peaks=[3, 73, 71, 98, 90, 89, 94, 72, 36, 4, 6, 90, 87, 57, 5, 95, 65, 91, 58, 7, 8, 39, 38, 10, 34, 73, 59, 34, 13, 7, 56, 63, 47, 33, 77, 69, 4, 74, 71, 58, 50, 66, 40, 19, 15, 3, 3, 3, 42, 72, 77, 97, 18, 8, 82, 81, 54, 23, 8, 4, 4, 5, 5, 62, 55, 70, 98, 100, 93, 64, 50, 38, 21, 16, 3, 3, 3, 3, 87, 49, 71, 9, 23, 82, 81, 40, 28, 4, 70, 69, 63, 51, 72, 100, 98, 65, 78, 60, 11, 43, 54, 61, 52, 49, 31, 22, 6, 3, 3, 3],$=i=>document.getElementById(i),ids=['file','lang','words','eng'];
+$('wave').innerHTML=peaks.map(p=>`<i style="height:${p}%"></i>`).join('');
+const q=s=>"'"+s.replace(/'/g,"''")+"'";
+const draw=()=>{const f=$('file').value.trim().replace(/^"|"$/g,''),w=$('words').value.replace(/"/g,'').trim(),l=$('lang').value,e=$('eng').checked&&l!=='en';
+$('cmd').textContent="& 'C:\\Users\\JafarPashami\\transcriber\\transcribe.cmd' "+q(f||'C:\\path\\recording.mp3')+(l?' --lang '+l:'')+(e?' --english':'')+(w?' --words '+q(w):'');
+const b=(f||'recording').split(/[\\/]/).pop().replace(/\.[^.]+$/,'');$('note').textContent='Writes '+b+'.'+(l||'<language>')+'.txt'+(e?' and '+b+'.en.txt':'')+' beside the recording.'};
+ids.forEach(i=>$(i).addEventListener('input',draw));
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('cmd').textContent);$('copy').textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents($('cmd'));getSelection().removeAllRanges();getSelection().addRange(r);$('copy').textContent='Selected: press Ctrl+C'}setTimeout(()=>$('copy').textContent='Copy command',2500)});
+const start=d=>{if(d&&d.file!==undefined)ids.forEach(i=>{if(i==='eng')$(i).checked=d[i];else $(i).value=d[i]});draw()};
+const h=window.claude?.hot;h?.snapshot?.(()=>Object.fromEntries(ids.map(i=>[i,i==='eng'?$(i).checked:$(i).value])));
+h?.ready?h.ready(start):start(h?.data);
+}</script></body></html>
