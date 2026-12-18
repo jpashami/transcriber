@@ -9,6 +9,8 @@ It has two ways to work:
 - A local web app for uploading, reviewing, editing, and downloading transcripts.
 - A command-line tool that writes transcript files next to your recording.
 
+For a step-by-step visual walkthrough, see the [setup and usage guide](guide.html).
+
 ## What you need
 
 - Windows, macOS, or Linux.
@@ -184,4 +186,18 @@ review its model card and license before using or redistributing it.
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+The application source code in this repository is licensed under the
+[MIT License](LICENSE). The separately downloaded model is not included here
+and has its own upstream licensing information:
+
+- The [Systran faster-whisper-large-v3 model card](https://huggingface.co/Systran/faster-whisper-large-v3)
+  marks its converted checkpoint as MIT and says it was converted from the
+  original OpenAI Whisper large-v3 model.
+- The [original OpenAI Whisper large-v3 model card](https://huggingface.co/openai/whisper-large-v3)
+  marks that model as Apache-2.0. The [OpenAI Whisper software license](https://github.com/openai/whisper/blob/main/LICENSE)
+  is MIT.
+
+These are separate assets and licenses; this repository's `LICENSE` applies
+to its application source, not the downloaded model weights. Review the
+upstream model information and license terms for the model version you use,
+especially before redistributing model files.
